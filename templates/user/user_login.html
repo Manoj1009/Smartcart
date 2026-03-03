@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | SmartCart</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"> -->
+</head>
+<body style="background:var(--bg);">
+
+<!-- Simple top bar for auth pages -->
+<div style="background:var(--primary);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;">
+  <a href="/" style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:900;color:white;">Smart<span style="color:#ffd700;">Cart</span></a>
+  <div style="font-size:13px;color:rgba(255,255,255,0.8);">New Customer? <a href="/user-register" style="color:white;font-weight:700;">Start here.</a></div>
+</div>
+
+<div style="display:flex;min-height:calc(100vh - 56px);background:var(--bg);">
+  <!-- Left Panel -->
+  <div style="flex:1;background:linear-gradient(135deg,var(--primary-dark),var(--primary));display:flex;align-items:center;justify-content:center;padding:40px;min-height:100%;">
+    <div style="color:white;max-width:360px;">
+      <h1 style="font-size:28px;font-weight:900;margin-bottom:16px;line-height:1.3;">Login to access<br>millions of products</h1>
+      <div style="font-size:14px;opacity:0.85;margin-bottom:24px;">Get access to your Orders, Wishlist and Recommendations</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for icon, text in [('🛒','Track your orders'),('⚡','Enjoy exclusive deals'),('🚚','Free delivery on 500+'),('🔒','Secure checkout')] %}
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;opacity:0.9;">
+          <span style="font-size:20px;">{{ icon }}</span>{{ text }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Form -->
+  <div style="width:440px;background:white;display:flex;align-items:center;justify-content:center;padding:40px;">
+    <div style="width:100%;">
+      <h2 style="font-size:20px;font-weight:800;color:var(--dark);margin-bottom:4px;">Login</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px;">Enter your credentials to continue</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">
+            <span class="alert-icon">{{ '✅' if category == 'success' else '❌' }}</span>{{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="/user-login">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control" placeholder="Enter your email" required autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;justify-content:space-between;">
+            Password
+            <a href="/user-forgot-password" style="font-size:12px;color:var(--primary);font-weight:600;">Forgot?</a>
+          </label>
+          <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">
+          By continuing, you agree to SmartCart's <a href="#" style="color:var(--primary);">Conditions of Use</a> and <a href="#" style="color:var(--primary);">Privacy Notice</a>.
+        </div>
+        <button type="submit" class="btn btn-secondary btn-block btn-xl">Continue</button>
+      </form>
+
+      <div style="display:flex;align-items:center;gap:12px;margin:20px 0;">
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+        <span style="font-size:12px;color:var(--text-muted);">New to SmartCart?</span>
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+      </div>
+
+      <a href="/user-register" class="btn btn-outline-dark btn-block btn-lg" style="border-color:var(--border);">
+        Create your SmartCart account
+      </a>
+
+      <div style="text-align:center;margin-top:20px;font-size:12px;">
+        <a href="/admin-login" style="color:var(--text-muted);">Admin login →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

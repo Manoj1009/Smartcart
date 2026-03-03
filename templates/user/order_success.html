@@ -1,0 +1,76 @@
+{% extends "user/base_user.html" %}
+{% block title %}Order Confirmed{% endblock %}
+
+{% block content %}
+<div class="order-success-container">
+
+  <div class="success-card">
+    <div class="success-header">
+      <div class="success-icon">🎉</div>
+      <h1 class="success-title">Order Confirmed!</h1>
+      <p class="success-subtitle">Thank you for shopping with <strong>SmartCart</strong>! Your order has been placed
+        successfully.</p>
+    </div>
+
+    <div class="order-id-badge">
+      <span>Order #{{ order.order_id }}</span>
+    </div>
+
+    <div class="order-details-card">
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="detail-label">Amount Paid</span>
+          <span class="detail-value amount-text">₹{{ "{:,.2f}".format(order.amount|float) if order.amount else '0.00'
+            }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Payment Status</span>
+          <span class="status-badge {{ order.payment_status.lower() if order.payment_status else 'pending' }}">{{
+            order.payment_status }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Order Date</span>
+          <span class="detail-value">{{ order.created_at }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-container">
+      <h3 class="section-title">📦 Order Timeline</h3>
+      <div class="timeline-track">
+        {% for step, done in [
+        ('Ordered', True),
+        ('Confirmed', True),
+        ('Processing', True),
+        ('Shipped', False),
+        ('Delivered', False)
+        ] %}
+        <div class="timeline-step {% if done %}completed{% endif %}">
+          <div class="step-circle">
+            {% if done %}✓{% else %}{{ loop.index }}{% endif %}
+          </div>
+          <div class="step-label">{{ step }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="success-actions">
+      <div class="primary-actions">
+        <a href="/user/download-invoice/{{ order.order_id }}" class="btn btn-primary btn-lg">
+          📄 Download Invoice
+        </a>
+        <a href="/user/products" class="btn btn-secondary btn-lg">
+          🛍️ Continue Shopping
+        </a>
+      </div>
+      <div class="secondary-actions">
+        <a href="/user-dashboard" class="btn btn-outline-dark">
+          📊 Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

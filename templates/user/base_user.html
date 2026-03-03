@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SmartCart{% endblock %} — Shop Smarter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+</head>
+<body>
+
+<!-- ======== TOP NAVBAR ======== -->
+<nav class="navbar">
+  <a href="/user-dashboard" class="navbar-brand">Smart<span>Cart</span></a>
+
+  <div class="navbar-location">
+    <span class="loc-label">📍 Deliver to</span>
+    <span class="loc-value">India</span>
+  </div>
+
+  <form class="navbar-search" method="GET" action="/user/products">
+    <input type="text" name="search"
+      placeholder="Search products, brands and more..."
+      value="{{ request.args.get('search','') }}">
+    <button type="submit">🔍</button>
+  </form>
+
+  <div class="navbar-actions">
+    {% if session.get('user_id') %}
+      <a href="/user/profile" class="nav-btn">
+        {% if session.get('user_profile_image') %}
+          <img src="{{ url_for('static', filename='uploads/user_profiles/' + session.get('user_profile_image')) }}"
+               style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.5);">
+        {% else %}
+          <span class="nav-icon">👤</span>
+        {% endif %}
+        <span class="nav-label">{{ session.get('user_name','User').split()[0] }}</span>
+      </a>
+
+      <a href="/user/cart" class="nav-btn">
+        <span class="nav-icon">🛒
+          <span class="cart-badge">{{ cart|length if cart else 0 }}</span>
+        </span>
+        <span class="nav-label">Cart</span>
+      </a>
+
+      <a href="/user/my-orders" class="nav-btn">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">Orders</span>
+      </a>
+
+      <a href="/user-logout" class="nav-btn">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Logout</span>
+      </a>
+    {% else %}
+      <a href="/user-login" class="nav-btn">
+        <span class="nav-icon">🔑</span>
+        <span class="nav-label">Login</span>
+      </a>
+      <a href="/user-register" class="nav-btn">
+        <span class="nav-icon">✍️</span>
+        <span class="nav-label">Register</span>
+      </a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ======== CATEGORY NAVBAR ======== -->
+<div class="sub-navbar">
+  <a href="/user/products">🛍️ All Products</a>
+  <a href="/user/products?category=Electronics">📱 Electronics</a>
+  <a href="/user/products?category=Fashion">👗 Fashion</a>
+  <a href="/user/products?category=Grocery">🥦 Grocery</a>
+  <a href="/user/products?category=Home">🏠 Home & Furniture</a>
+  <a href="/user/products?category=Books">📚 Books</a>
+  <a href="/user/products?category=Toys">🧸 Toys</a>
+  <a href="/user/products?category=Sports">⚽ Sports</a>
+  <a href="/user/products?category=Beauty">💄 Beauty</a>
+</div>
+
+<!-- ======== MAIN CONTENT ======== -->
+<div class="user-wrapper">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">
+          <span class="alert-icon">{{ '✅' if category == 'success' else '❌' }}</span>{{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<!-- ======== FOOTER ======== -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>Smart<span>Cart</span></h3>
+      <p>India's most trusted e-commerce platform. Shop millions of products at amazing prices with fast delivery right to your door.</p>
+    </div>
+    <div class="footer-section">
+      <h4>About</h4>
+      <a href="#">About Us</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+      <a href="#">Investor Relations</a>
+    </div>
+    <div class="footer-section">
+      <h4>Help</h4>
+      <a href="#">Payments</a>
+      <a href="#">Shipping</a>
+      <a href="#">Cancellation & Returns</a>
+      <a href="#">FAQ</a>
+    </div>
+    <div class="footer-section">
+      <h4>Policy</h4>
+      <a href="#">Return Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Privacy</a>
+      <a href="#">Security</a>
+    </div>
+    <div class="footer-section">
+      <h4>Social</h4>
+      <a href="#">📘 Facebook</a>
+      <a href="#">🐦 Twitter</a>
+      <a href="#">📸 Instagram</a>
+      <a href="#">▶️ YouTube</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 SmartCart. All rights reserved.</p>
+    <p>Designed & Developed by <strong>Manoj Sure</strong></p>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.alert').forEach(el => {
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.5s';
+    setTimeout(() => el.remove(), 500);
+  }, 4000);
+});
+</script>
+</body>
+</html>

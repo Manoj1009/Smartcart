@@ -1,0 +1,93 @@
+{% extends "user/base_user.html" %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/user-dashboard">Home</a>
+  <span class="breadcrumb-sep">›</span>
+  <span>Products</span>
+  {% if request.args.get('category') %}
+    <span class="breadcrumb-sep">›</span>
+    <span>{{ request.args.get('category') }}</span>
+  {% endif %}
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <form method="GET" action="/user/products" style="display:flex;gap:10px;flex-wrap:wrap;flex:1;align-items:center;">
+    <input type="text" name="search" class="form-control"
+      style="max-width:360px;"
+      placeholder="🔍 Search products..."
+      value="{{ request.args.get('search', '') }}">
+    <select name="category" class="form-control" style="max-width:200px;">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.category }}" {% if request.args.get('category') == cat.category %}selected{% endif %}>
+          {{ cat.category }}
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if request.args.get('search') or request.args.get('category') %}
+      <a href="/user/products" class="btn btn-outline-dark">✕ Clear</a>
+    {% endif %}
+  </form>
+  <div style="color:var(--text-muted);font-size:13px;white-space:nowrap;font-weight:600;">
+    {{ products|length }} products found
+  </div>
+</div>
+
+<!-- Sort/Header Bar -->
+{% if products %}
+<div style="background:white;border-radius:var(--radius-lg);padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--card-shadow);">
+  <span style="font-size:13px;font-weight:700;color:var(--dark);">
+    {% if request.args.get('category') %}{{ request.args.get('category') }}
+    {% elif request.args.get('search') %}Results for "{{ request.args.get('search') }}"
+    {% else %}All Products{% endif %}
+  </span>
+  <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--text-muted);">
+    <span>Sort by:</span>
+    <a href="?{{ request.args | replace('sort', '') }}&sort=price_asc" style="color:var(--primary);font-weight:600;">Price ↑</a>
+    <a href="?{{ request.args | replace('sort', '') }}&sort=price_desc" style="color:var(--primary);font-weight:600;">Price ↓</a>
+    <a href="?{{ request.args | replace('sort', '') }}&sort=newest" style="color:var(--primary);font-weight:600;">Newest</a>
+  </div>
+</div>
+
+<div class="products-grid">
+  {% for product in products %}
+  <div class="product-card">
+    <div style="position:relative;">
+      <img src="/static/uploads/product_images/{{ product.image }}" class="product-card-img" alt="{{ product.name }}">
+      {% if product.stock is defined and product.stock <= 5 and product.stock > 0 %}
+      <span style="position:absolute;top:8px;left:8px;background:var(--secondary);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;">Only {{ product.stock }} left!</span>
+      {% endif %}
+      <span style="position:absolute;top:8px;right:8px;background:var(--success);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;">In Stock</span>
+    </div>
+    <div class="product-card-body">
+      <div class="product-card-name">{{ product.name }}</div>
+      <div class="product-card-category">{{ product.category }}</div>
+      <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px;">
+        <span style="color:#f57c00;font-size:11px;">★★★★★</span>
+        <span style="font-size:10px;color:var(--text-muted);">({{ range(50,2000)|random }})</span>
+      </div>
+      <div class="product-card-price">₹{{ product.price }}</div>
+      <div style="font-size:11px;color:var(--success);font-weight:600;margin-top:3px;">🚚 Free Delivery</div>
+    </div>
+    <div class="product-card-footer">
+      <a href="/user/product/{{ product.product_id }}" class="btn btn-outline btn-sm" style="flex:1;text-align:center;">Details</a>
+      <a href="/user/add-to-cart/{{ product.product_id }}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">🛒 Add</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state" style="background:white;border-radius:var(--radius-lg);padding:60px;">
+  <div class="empty-icon">🔍</div>
+  <div class="empty-title">No products found</div>
+  <div class="empty-text">Try different search terms or browse all categories.</div>
+  <a href="/user/products" class="btn btn-primary btn-lg">Browse All Products</a>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | SmartCart</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body style="background:var(--bg);">
+<div style="background:var(--dark);padding:0 20px;height:56px;display:flex;align-items:center;">
+  <a href="/" style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:900;color:white;">Smart<span style="color:#ffd700;">Cart</span>
+    <span style="font-size:11px;font-weight:600;background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;margin-left:8px;">ADMIN</span>
+  </a>
+</div>
+
+<div style="display:flex;min-height:calc(100vh - 56px);">
+  <div style="flex:1;background:linear-gradient(135deg,var(--dark),#2c3e50);display:flex;align-items:center;justify-content:center;padding:40px;">
+    <div style="color:white;max-width:320px;">
+      <h1 style="font-size:28px;font-weight:900;margin-bottom:12px;">Admin Control Panel</h1>
+      <p style="opacity:0.75;font-size:14px;margin-bottom:24px;">Manage your store, products, orders and customers from one place.</p>
+      {% for icon, text in [('📊','Full dashboard analytics'),('📦','Product inventory management'),('🧾','Order tracking & fulfillment'),('👥','Customer management')] %}
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:13px;opacity:0.85;">
+        <span style="font-size:18px;">{{ icon }}</span>{{ text }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="width:440px;background:white;display:flex;align-items:center;justify-content:center;padding:40px;">
+    <div style="width:100%;">
+      <div style="margin-bottom:24px;">
+        <div style="font-size:32px;margin-bottom:8px;">🔐</div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--dark);">Admin Login</h2>
+        <p style="font-size:13px;color:var(--text-muted);">Sign in to your admin account</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">
+            <span class="alert-icon">{{ '✅' if category == 'success' else '❌' }}</span>{{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="/admin-login">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control" placeholder="admin@example.com" required autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;justify-content:space-between;">
+            Password
+            <a href="/admin-forgot-password" style="font-size:12px;color:var(--primary);">Forgot?</a>
+          </label>
+          <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-xl">Login to Dashboard</button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-muted);">
+        New admin? <a href="/admin-signup" style="color:var(--primary);font-weight:700;">Create account</a>
+      </div>
+      <div style="text-align:center;margin-top:8px;font-size:12px;">
+        <a href="/user-login" style="color:var(--text-muted);">← Back to User Store</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

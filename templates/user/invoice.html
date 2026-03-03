@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @page {
+      size: a4;
+      margin: 1cm;
+
+      @frame footer {
+        -pdf-frame-content: footerContent;
+        bottom: 1cm;
+        margin-left: 1cm;
+        margin-right: 1cm;
+        height: 1cm;
+      }
+    }
+
+    body {
+      font-family: 'Helvetica', 'Arial', sans-serif;
+      font-size: 9pt;
+      color: #333;
+      line-height: 1.3;
+      margin: 0;
+      padding: 0;
+    }
+
+    .invoice-container {
+      width: 100%;
+    }
+
+    .invoice-header {
+      border-bottom: 2pt solid #2874f0;
+      padding-bottom: 8pt;
+      margin-bottom: 12pt;
+    }
+
+    .brand {
+      font-size: 22pt;
+      font-weight: bold;
+      color: #2874f0;
+    }
+
+    .brand span {
+      color: #fb641b;
+    }
+
+    .invoice-title {
+      font-size: 20pt;
+      font-weight: bold;
+      color: #2874f0;
+      text-align: right;
+    }
+
+    .meta-table {
+      width: 100%;
+      margin-bottom: 12pt;
+    }
+
+    .info-table {
+      width: 100%;
+      margin-bottom: 12pt;
+      border-spacing: 0;
+    }
+
+    .info-box {
+      padding: 6pt;
+      background-color: #f9f9f9;
+      border: 0.5pt solid #eee;
+    }
+
+    .info-title {
+      font-size: 7pt;
+      font-weight: bold;
+      color: #888;
+      text-transform: uppercase;
+      margin-bottom: 3pt;
+      border-bottom: 0.5pt solid #ddd;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12pt;
+    }
+
+    .items-table th {
+      background-color: #2874f0;
+      color: white;
+      padding: 6pt;
+      text-align: left;
+      font-size: 8pt;
+    }
+
+    .items-table td {
+      padding: 6pt;
+      border-bottom: 0.5pt solid #eee;
+      vertical-align: top;
+    }
+
+    .totals-table {
+      width: 100%;
+      margin-top: 5pt;
+    }
+
+    .total-label {
+      text-align: right;
+      padding: 2pt 8pt;
+      font-weight: bold;
+    }
+
+    .total-value {
+      text-align: right;
+      padding: 2pt 8pt;
+      width: 100pt;
+    }
+
+    .grand-total {
+      font-size: 11pt;
+      color: #2874f0;
+      border-top: 1pt solid #2874f0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2pt 6pt;
+      background-color: #e8f5e9;
+      color: #26a541;
+      font-weight: bold;
+      border: 0.5pt solid #26a541;
+      border-radius: 8pt;
+      font-size: 8pt;
+    }
+
+    #footerContent {
+      text-align: center;
+      font-size: 7pt;
+      color: #999;
+      border-top: 0.5pt solid #eee;
+      padding-top: 4pt;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="invoice-container">
+    <!-- Header -->
+    <div class="invoice-header">
+      <table style="width: 100%;">
+        <tr>
+          <td>
+            <div class="brand">Smart<span>Cart</span></div>
+            <div style="font-size: 8pt; color: #888;">India's Trusted E-commerce Platform</div>
+          </td>
+          <td style="text-align: right; vertical-align: bottom;">
+            <div class="invoice-title">TAX INVOICE</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Meta Info -->
+    <table class="meta-table">
+      <tr>
+        <td style="width: 60%; vertical-align: top;">
+          <p style="font-weight: bold;">SmartCart India Private Limited</p>
+          <p>📍 123 SmartCart Tower, MG Road,</p>
+          <p>Bangalore - 560001, Karnataka, India</p>
+          <p style="margin-top: 3pt; color: #666; font-size: 8pt;">📧 support@smartcart.in | 📞 1800-XXX-XXXX</p>
+        </td>
+        <td style="width: 40%; text-align: right; vertical-align: top;">
+          <p><strong>Invoice #:</strong> INV-{{ "%05u"|format(order.order_id) }}</p>
+          <p><strong>Order ID:</strong> #{{ order.order_id }}</p>
+          <p><strong>Date:</strong> {{ order.created_at | date }}</p>
+          <p style="margin-top: 3pt;"><span class="status-badge">PAID</span></p>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Billing Info -->
+    <table class="info-table">
+      <tr>
+        <td style="width: 48%; vertical-align: top;">
+          <div class="info-box">
+            <div class="info-title">👤 Billed To</div>
+            <p><strong>{{ customer.name }}</strong></p>
+            <p>📧 {{ customer.email }}</p>
+            {% if customer.phone %}<p>📞 {{ customer.phone }}</p>{% endif %}
+          </div>
+        </td>
+        <td style="width: 4%;"></td>
+        <td style="width: 48%; vertical-align: top;">
+          <div class="info-box">
+            <div class="info-title">🚚 Shipping Address</div>
+            <p><strong>{{ customer.name }}</strong></p>
+            <p>{{ order.address }}<br>{{ order.city }} - {{ order.pincode }}</p>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Payment Info -->
+    <div class="info-box" style="margin-bottom: 12pt;">
+      <div class="info-title">💳 Payment Information</div>
+      <table style="width: 100%;">
+        <tr>
+          <td style="width: 50%;"><strong>Method:</strong> Razorpay (Prepaid)</td>
+          <td style="width: 50%;"><strong>Status:</strong> <span style="color: #26a541; font-weight: bold;">Transaction
+              Successful</span></td>
+        </tr>
+        <tr>
+          <td colspan="2" style="font-size: 8pt; color: #777; padding-top: 2pt;">
+            TXN ID: {{ order.razorpay_payment_id }} | ORDER: {{ order.razorpay_order_id }}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Items Table -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width: 25pt;">#</th>
+          <th>Product Description</th>
+          <th style="width: 30pt; text-align: center;">Qty</th>
+          <th style="width: 70pt; text-align: right;">Price</th>
+          <th style="width: 70pt; text-align: right;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td style="color: #888;">{{ loop.index }}</td>
+          <td><strong>{{ it.product_name }}</strong></td>
+          <td style="text-align: center;">{{ it.quantity }}</td>
+          <td style="text-align: right;">₹{{ "{:,.2f}".format(it.price|float) }}</td>
+          <td style="text-align: right;">₹{{ "{:,.2f}".format((it.price * it.quantity)|float) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Totals -->
+    <table class="totals-table">
+      <tr>
+        <td style="width: 60%;"></td>
+        <td class="total-label">Subtotal</td>
+        <td class="total-value">₹{{ "{:,.2f}".format(order.amount|float) }}</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td class="total-label" style="color: #26a541;">Delivery</td>
+        <td class="total-value" style="color: #26a541;">FREE</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td class="total-label grand-total">Total Payable Amount</td>
+        <td class="total-value grand-total">₹{{ "{:,.2f}".format(order.amount|float) }}</td>
+      </tr>
+    </table>
+
+    <!-- Footer Content for Fixed Frame -->
+    <div id="footerContent">
+      <p>Computer-generated invoice. No signature required. Questions? support@smartcart.in</p>
+      <p style="margin-top: 2pt; color: #2874f0; font-weight: bold;">© 2026 SmartCart India. All rights reserved.</p>
+    </div>
+  </div>
+</body>
+
+</html>

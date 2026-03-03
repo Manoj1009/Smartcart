@@ -1,0 +1,71 @@
+{% extends "user/base_user.html" %}
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+<div style="max-width:500px;margin:0 auto;">
+  <h1 class="page-title" style="margin-bottom:20px;text-align:center;">💳 Secure Payment</h1>
+
+  <div class="card">
+    <div style="text-align:center;padding:8px 0 16px;border-bottom:1px solid var(--border);margin-bottom:20px;">
+      <div style="font-size:14px;color:var(--text-muted);">Order Total</div>
+      <div style="font-size:36px;font-weight:800;color:var(--dark);">₹{{ amount }}</div>
+    </div>
+
+    <div style="background:var(--primary-light);border-radius:var(--radius);padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:20px;">🔐</span>
+      <div>
+        <div style="font-weight:600;font-size:13px;">100% Secure Payment</div>
+        <div style="font-size:11px;color:var(--text-muted);">Powered by Razorpay • Encrypted & Safe</div>
+      </div>
+    </div>
+
+    <button id="rzp-button" class="btn btn-primary btn-lg btn-block">
+      🏦 Pay ₹{{ amount }} Now
+    </button>
+
+    <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--text-muted);">
+      We accept: UPI, Cards, NetBanking, Wallets
+    </div>
+  </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var options = {
+  "key": "{{ key_id }}",
+  "amount": "{{ (amount * 100)|int }}",
+  "currency": "INR",
+  "name": "SmartCart",
+  "description": "Order Payment",
+  "order_id": "{{ order_id }}",
+  "handler": function(response) {
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = "/verify-payment";
+    var fields = {
+      razorpay_payment_id: response.razorpay_payment_id,
+      razorpay_order_id: response.razorpay_order_id,
+      razorpay_signature: response.razorpay_signature,
+      address: "{{ address }}",
+      city: "{{ city }}",
+      pincode: "{{ pincode }}"
+    };
+    for (var name in fields) {
+      var input = document.createElement("input");
+      input.type = "hidden";
+      input.name = name;
+      input.value = fields[name];
+      form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    form.submit();
+  },
+  "theme": { "color": "#2874f0" }
+};
+var rzp = new Razorpay(options);
+document.getElementById('rzp-button').onclick = function(e) {
+  rzp.open();
+  e.preventDefault();
+};
+</script>
+{% endblock %}

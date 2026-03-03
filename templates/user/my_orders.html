@@ -1,0 +1,91 @@
+{% extends "user/base_user.html" %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/user-dashboard">Home</a>
+  <span class="breadcrumb-sep">›</span>
+  <span>My Orders</span>
+</div>
+
+<h1 class="page-title" style="margin-bottom:16px;">📦 My Orders</h1>
+
+<!-- Search Orders -->
+<div class="filter-bar" style="margin-bottom:16px;">
+  <input type="text" class="form-control" placeholder="🔍 Search your orders..." style="max-width:400px;" id="orderSearch" oninput="filterOrders(this.value)">
+  <span style="font-size:13px;color:var(--text-muted);">{{ orders|length }} order(s)</span>
+</div>
+
+{% if orders %}
+<div id="orderList">
+  {% for order in orders %}
+  <div class="order-card" data-order="{{ order.order_id }}">
+    <div class="order-card-header">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700;">Order Placed</div>
+          <div style="font-weight:700;font-size:13px;">{{ order.created_at }}</div>
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700;">Total</div>
+          <div style="font-weight:800;font-size:14px;">₹{{ order.amount }}</div>
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700;">Order #</div>
+          <div style="font-weight:700;font-size:13px;color:var(--primary);">#{{ order.order_id }}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge-success">✅ {{ order.payment_status|title }}</span>
+      </div>
+    </div>
+    <div class="order-card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <!-- Delivery Status -->
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:18px;">📦</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--success);">Delivered</div>
+              <div style="font-size:12px;color:var(--text-muted);">Payment ID: {{ order.razorpay_payment_id }}</div>
+            </div>
+          </div>
+          <!-- Delivery Steps Visual -->
+          <div style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;">
+            <span style="color:var(--success);">✅ Ordered</span>
+            <span style="color:var(--border);margin:0 4px;">——</span>
+            <span style="color:var(--success);">✅ Confirmed</span>
+            <span style="color:var(--border);margin:0 4px;">——</span>
+            <span style="color:var(--success);">✅ Shipped</span>
+            <span style="color:var(--border);margin:0 4px;">——</span>
+            <span style="color:var(--success);">✅ Delivered</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="/user/order-success/{{ order.order_id }}" class="btn btn-outline btn-sm">👁 View Details</a>
+          <a href="/user/download-invoice/{{ order.order_id }}" class="btn btn-success btn-sm">📥 Invoice PDF</a>
+          <a href="/user/products" class="btn btn-primary btn-sm">Buy Again</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div style="background:white;border-radius:var(--radius-lg);padding:60px;text-align:center;box-shadow:var(--card-shadow);">
+  <div style="font-size:80px;margin-bottom:16px;">📦</div>
+  <div style="font-size:20px;font-weight:700;margin-bottom:8px;">No orders yet!</div>
+  <div style="font-size:14px;color:var(--text-muted);margin-bottom:24px;">Looks like you haven't ordered anything yet. Start shopping!</div>
+  <a href="/user/products" class="btn btn-primary btn-xl">Start Shopping</a>
+</div>
+{% endif %}
+
+<script>
+function filterOrders(q) {
+  document.querySelectorAll('.order-card').forEach(el => {
+    el.style.display = el.getAttribute('data-order').includes(q) || q === '' ? 'block' : 'none';
+  });
+}
+</script>
+{% endblock %}

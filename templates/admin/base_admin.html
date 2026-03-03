@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin{% endblock %} | SmartCart Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+</head>
+<body>
+
+<!-- Admin Navbar -->
+<nav class="navbar">
+  <a href="/admin-dashboard" class="navbar-brand">
+    Smart<span>Cart</span>
+    <span style="font-size:11px;font-weight:600;background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;">ADMIN</span>
+  </a>
+
+  <div style="flex:1;"></div>
+
+  <div class="navbar-actions">
+    <a href="/admin/profile" class="nav-btn">
+      {% if session.get('admin_profile_image') %}
+        <img src="{{ url_for('static', filename='uploads/admin_profiles/' + session.get('admin_profile_image')) }}"
+          style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.5);">
+      {% else %}
+        <span class="nav-icon">👤</span>
+      {% endif %}
+      <span class="nav-label">{{ session.get('admin_name', 'Admin') }}</span>
+    </a>
+    <a href="/admin-logout" class="nav-btn">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-label">Logout</span>
+    </a>
+  </div>
+</nav>
+
+<div class="admin-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      {% if session.get('admin_profile_image') %}
+        <img src="{{ url_for('static', filename='uploads/admin_profiles/' + session.get('admin_profile_image')) }}"
+          class="sidebar-avatar" alt="Admin">
+      {% else %}
+        <div class="sidebar-avatar-placeholder">{{ session.get('admin_name', 'A')[0].upper() }}</div>
+      {% endif %}
+      <div class="sidebar-user-info">
+        <div class="name">{{ session.get('admin_name', 'Admin') }}</div>
+        <div class="role">Administrator</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-heading">Main</div>
+      <a href="/admin-dashboard" class="sidebar-item {% if request.path == '/admin-dashboard' %}active{% endif %}">
+        <span class="icon">📊</span> Dashboard
+      </a>
+
+      <div class="sidebar-heading">Inventory</div>
+      <a href="/admin/add-item" class="sidebar-item {% if request.path == '/admin/add-item' %}active{% endif %}">
+        <span class="icon">➕</span> Add Product
+      </a>
+      <a href="/admin/item-list" class="sidebar-item {% if request.path == '/admin/item-list' %}active{% endif %}">
+        <span class="icon">📦</span> All Products
+      </a>
+
+      <div class="sidebar-heading">Sales</div>
+      <a href="/admin/orders" class="sidebar-item {% if request.path == '/admin/orders' %}active{% endif %}">
+        <span class="icon">🧾</span> All Orders
+      </a>
+
+      <div class="sidebar-heading">Settings</div>
+      <a href="/admin/profile" class="sidebar-item {% if request.path == '/admin/profile' %}active{% endif %}">
+        <span class="icon">⚙️</span> Profile Settings
+      </a>
+      <a href="/user-dashboard" class="sidebar-item">
+        <span class="icon">🛍️</span> View Store
+      </a>
+      <a href="/admin-logout" class="sidebar-item">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">
+          <span class="alert-icon">{{ '✅' if category == 'success' else '❌' }}</span>{{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.alert').forEach(el => {
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.5s';
+    setTimeout(() => el.remove(), 500);
+  }, 4000);
+});
+</script>
+</body>
+</html>

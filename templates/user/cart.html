@@ -1,0 +1,135 @@
+{% extends "user/base_user.html" %}
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/user-dashboard">Home</a>
+  <span class="breadcrumb-sep">›</span>
+  <span>Shopping Cart</span>
+</div>
+
+<h1 class="page-title" style="margin-bottom:16px;">🛒 Shopping Cart
+  <span style="font-size:14px;font-weight:500;color:var(--text-muted);">{{ cart|length }} item(s)</span>
+</h1>
+
+{% if not cart %}
+<div style="background:white;border-radius:var(--radius-lg);padding:60px;text-align:center;box-shadow:var(--card-shadow);">
+  <div style="font-size:80px;margin-bottom:16px;">🛒</div>
+  <div style="font-size:20px;font-weight:700;margin-bottom:8px;">Your cart is empty!</div>
+  <div style="font-size:14px;color:var(--text-muted);margin-bottom:24px;">Add items to it now.</div>
+  <a href="/user/products" class="btn btn-primary btn-xl">Shop Now</a>
+</div>
+
+{% else %}
+<div class="cart-layout">
+
+  <!-- Cart Items -->
+  <div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="background:#fafafa;padding:12px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;font-size:14px;">Cart Items ({{ cart|length }})</span>
+        <a href="/user/products" style="font-size:13px;color:var(--primary);font-weight:600;">+ Add more items</a>
+      </div>
+
+      {% for pid, item in cart.items() %}
+      <div class="cart-item">
+        <img src="/static/uploads/product_images/{{ item.image }}" class="cart-item-img" alt="{{ item.name }}">
+
+        <div class="cart-item-info">
+          <div class="cart-item-name">{{ item.name }}</div>
+          <div class="cart-item-price">Unit price: ₹{{ "%.2f"|format(item.price) }}</div>
+          <div style="font-size:11px;color:var(--success);font-weight:600;margin-top:3px;">✅ In Stock &nbsp; 🚚 Free Delivery</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div class="qty-control">
+            <a href="/user/cart/decrease/{{ pid }}" class="qty-btn">−</a>
+            <span class="qty-val">{{ item.quantity }}</span>
+            <a href="/user/cart/increase/{{ pid }}" class="qty-btn">+</a>
+          </div>
+          <a href="/user/cart/remove/{{ pid }}" style="font-size:12px;color:var(--danger);font-weight:600;">
+            🗑 Remove
+          </a>
+        </div>
+
+        <div style="min-width:110px;text-align:right;">
+          <div style="font-size:18px;font-weight:800;">₹{{ "%.2f"|format(item.price * item.quantity) }}</div>
+          {% if item.quantity > 1 %}
+          <div style="font-size:11px;color:var(--text-muted);">₹{{ "%.2f"|format(item.price) }} × {{ item.quantity }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Delivery Promise -->
+      <div style="padding:12px 20px;background:#e8f5e9;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--success);font-weight:600;">
+        <span style="font-size:18px;">🚚</span> Free delivery on this order! Estimated delivery in 3-5 business days.
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Summary -->
+  <div class="order-summary-card">
+    <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      Price Details
+    </div>
+
+    {% set item_total = namespace(val=0) %}
+    {% for pid, item in cart.items() %}
+      {% set item_total.val = item_total.val + (item.price * item.quantity) %}
+    {% endfor %}
+
+    <div class="summary-row">
+      <span>Price ({{ cart|length }} item{{ 's' if cart|length > 1 else '' }})</span>
+      <span>₹{{ "%.2f"|format(item_total.val) }}</span>
+    </div>
+    <div class="summary-row">
+      <span>Discount</span>
+      <span style="color:var(--success);">−₹0.00</span>
+    </div>
+    <div class="summary-row">
+      <span>Delivery Charges</span>
+      <span style="color:var(--success);">FREE</span>
+    </div>
+    <div class="summary-row" style="border-top:2px dashed var(--border);margin-top:8px;padding-top:12px;font-weight:800;font-size:16px;">
+      <span>Total Amount</span>
+      <span style="color:var(--dark);">₹{{ "%.2f"|format(item_total.val) }}</span>
+    </div>
+
+    <div style="background:#e8f5e9;border-radius:var(--radius);padding:8px 12px;margin:12px 0;font-size:12px;font-weight:700;color:var(--success);">
+      🎉 You'll save ₹0 on this order
+    </div>
+
+    <!-- Shipping Form -->
+    <form method="POST" action="/user/pay">
+      <div style="font-size:13px;font-weight:700;margin:14px 0 10px;color:var(--dark);">📦 Delivery Details</div>
+
+      <div class="form-group">
+        <label class="form-label">Full Address *</label>
+        <textarea name="address" required rows="2"
+          class="form-control"
+          placeholder="House No., Street, Area..."></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group">
+          <label class="form-label">City *</label>
+          <input type="text" name="city" required class="form-control" placeholder="City">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pincode *</label>
+          <input type="text" name="pincode" required class="form-control" placeholder="Pincode" maxlength="6">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:6px;">
+        🔒 Proceed to Payment
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:10px;font-size:11px;color:var(--text-muted);">
+      🔐 Safe & Secure Payments | 100% Authentic Products
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

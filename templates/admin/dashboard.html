@@ -1,0 +1,158 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">📊 Dashboard</h1>
+    <p class="text-muted">Welcome back, <strong>{{ admin_name }}</strong>! Here's your store overview.</p>
+  </div>
+  <a href="/admin/add-item" class="btn btn-primary btn-lg">➕ Add New Product</a>
+</div>
+
+<!-- Stats Grid -->
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">📦</div>
+    <div>
+      <div class="stat-value">{{ total_products }}</div>
+      <div class="stat-label">Total Products</div>
+    </div>
+  </div>
+
+  <div class="stat-card orange">
+    <div class="stat-icon orange">🧾</div>
+    <div>
+      <div class="stat-value">{{ total_orders }}</div>
+      <div class="stat-label">Total Orders</div>
+    </div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green">👥</div>
+    <div>
+      <div class="stat-value">{{ total_users }}</div>
+      <div class="stat-label">Registered Users</div>
+    </div>
+  </div>
+  <!-- Total Revenue → goes to orders -->
+
+  <div class="stat-card red">
+    <div class="stat-icon red">💰</div>
+    <div>
+      <div class="stat-value">₹{{ total_revenue }}</div>
+      <div class="stat-label">Total Revenue</div>
+    </div>
+  </div>
+
+</div> <!-- End of stats-grid -->
+
+<!-- Quick Actions -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px;">
+  {% for url, icon, label in [('/admin/add-item','➕','Add Product'),('/admin/item-list','📦','View
+  Products'),('/admin/orders','🧾','View Orders'),('/admin/profile','⚙️','Settings')] %}
+  <a href="{{ url }}"
+    style="background:white;border-radius:var(--radius-lg);padding:16px;text-align:center;box-shadow:var(--card-shadow);display:block;color:var(--text);transition:transform 0.15s,box-shadow 0.15s;">
+    <div style="font-size:28px;margin-bottom:6px;">{{ icon }}</div>
+    <div style="font-size:13px;font-weight:700;">{{ label }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="dashboard-secondary-grid">
+  <!-- Recent Orders -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="card-header" style="padding:16px 20px;border-radius:0;">
+      <h2 class="card-title">🧾 Recent Orders</h2>
+      <a href="/admin/orders" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if recent_orders %}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><strong style="color:var(--primary);">#{{ order.order_id }}</strong></td>
+            <td>{{ order.user_name }}</td>
+            <td><strong>₹{{ order.amount }}</strong></td>
+            <td>
+              {% if order.payment_status.lower() == 'paid' or order.payment_status.lower() == 'success' %}
+              <span class="badge badge-success">{{ order.payment_status }}</span>
+              {% elif order.payment_status.lower() == 'pending' %}
+              <span class="badge badge-primary">{{ order.payment_status }}</span>
+              {% else %}
+              <span class="badge badge-danger">{{ order.payment_status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🧾</div>
+      <div class="empty-title">No orders yet</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Products -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="card-header" style="padding:16px 20px;border-radius:0;">
+      <h2 class="card-title">📦 Recent Products</h2>
+      <a href="/admin/item-list" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if recent_products %}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in recent_products %}
+          <tr>
+            <td><img src="/static/uploads/product_images/{{ p.image }}" class="table-img"></td>
+            <td>
+              <strong>{{ p.name }}</strong>
+              <div style="font-size:11px;color:var(--text-muted);">{{ p.category }}</div>
+            </td>
+            <td><strong>₹{{ p.price }}</strong></td>
+            <td>
+              {% if p.stock is defined %}
+              {% if p.stock > 0 %}
+              <span class="badge badge-success">{{ p.stock }}</span>
+              {% else %}
+              <span class="badge badge-danger">Out</span>
+              {% endif %}
+              {% else %}
+              <span class="badge badge-dark">N/A</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <div class="empty-title">No products yet</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

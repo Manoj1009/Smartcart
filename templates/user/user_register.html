@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | SmartCart</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body style="background:var(--bg);">
+
+<div style="background:var(--primary);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;">
+  <a href="/" style="font-family:'Poppins',sans-serif;font-size:22px;font-weight:900;color:white;">Smart<span style="color:#ffd700;">Cart</span></a>
+  <div style="font-size:13px;color:rgba(255,255,255,0.8);">Already registered? <a href="/user-login" style="color:white;font-weight:700;">Sign in.</a></div>
+</div>
+
+<div style="min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);">
+  <div style="background:white;border-radius:var(--radius-lg);padding:36px 32px;width:100%;max-width:460px;box-shadow:var(--card-shadow);">
+    <h2 style="font-size:22px;font-weight:800;color:var(--dark);margin-bottom:4px;">Create Account</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px;">Join millions of happy SmartCart shoppers!</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">
+          <span class="alert-icon">{{ '✅' if category == 'success' else '❌' }}</span>{{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/user-register">
+      <div class="form-group">
+        <label class="form-label">Your Name</label>
+        <input type="text" name="name" class="form-control" placeholder="First and last name" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="At least 8 characters" required minlength="6"
+          oninput="checkPassword(this)">
+        <div id="pwStrength" style="height:3px;border-radius:2px;margin-top:6px;background:var(--border);transition:all 0.3s;"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">
+        By creating an account, you agree to SmartCart's <a href="#" style="color:var(--primary);">Conditions of Use</a> and <a href="#" style="color:var(--primary);">Privacy Notice</a>.
+      </div>
+      <button type="submit" class="btn btn-secondary btn-block btn-xl">Create your SmartCart account</button>
+    </form>
+
+    <div style="margin:20px 0;text-align:center;position:relative;">
+      <hr style="border:none;border-top:1px solid var(--border);">
+      <span style="position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:white;padding:0 12px;font-size:12px;color:var(--text-muted);">Already a customer?</span>
+    </div>
+
+    <a href="/user-login" class="btn btn-outline-dark btn-block btn-lg" style="border-color:var(--border);">
+      Sign in to your account
+    </a>
+  </div>
+</div>
+
+<script>
+function checkPassword(input) {
+  const bar = document.getElementById('pwStrength');
+  const len = input.value.length;
+  if (len === 0) { bar.style.width = '0'; return; }
+  if (len < 6) { bar.style.width = '30%'; bar.style.background = 'var(--danger)'; }
+  else if (len < 10) { bar.style.width = '65%'; bar.style.background = 'var(--warning)'; }
+  else { bar.style.width = '100%'; bar.style.background = 'var(--success)'; }
+}
+</script>
+</body>
+</html>

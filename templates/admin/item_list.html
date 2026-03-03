@@ -1,0 +1,114 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">📦 All Products</h1>
+    <p class="text-muted">Manage your product inventory</p>
+  </div>
+  <a href="/admin/add-item" class="btn btn-primary btn-lg">➕ Add Product</a>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <form method="GET" action="/admin/item-list" style="display:flex;gap:10px;flex-wrap:wrap;flex:1;align-items:center;">
+    <input type="text" name="search" class="form-control"
+      style="max-width:320px;"
+      placeholder="🔍 Search products..."
+      value="{{ request.args.get('search', '') }}">
+    <select name="category" class="form-control" style="max-width:180px;">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.category }}" {% if request.args.get('category') == cat.category %}selected{% endif %}>
+          {{ cat.category }}
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if request.args.get('search') or request.args.get('category') %}
+      <a href="/admin/item-list" class="btn btn-outline-dark">✕ Clear</a>
+    {% endif %}
+  </form>
+  <span style="font-size:13px;color:var(--text-muted);font-weight:600;">{{ products|length }} products</span>
+</div>
+
+<!-- Products Table -->
+<div class="card" style="padding:0;overflow:hidden;">
+  {% if products %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Image</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th style="text-align:center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td class="text-muted" style="font-size:12px;">#{{ product.product_id }}</td>
+          <td><img src="/static/uploads/product_images/{{ product.image }}" class="table-img"></td>
+          <td>
+            <strong style="font-size:13px;">{{ product.name }}</strong>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ product.description }}</div>
+          </td>
+          <td><span class="badge badge-primary">{{ product.category }}</span></td>
+          <td><strong>₹{{ product.price }}</strong></td>
+          <td>
+            {% if product.stock is defined %}
+              {% if product.stock > 10 %}
+                <span class="badge badge-success">{{ product.stock }}</span>
+              {% elif product.stock > 0 %}
+                <span class="badge badge-warning">{{ product.stock }} (Low)</span>
+              {% else %}
+                <span class="badge badge-danger">Out of Stock</span>
+              {% endif %}
+            {% else %}
+              <span class="badge badge-dark">N/A</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if product.is_active %}
+              <span class="badge badge-success">✅ Active</span>
+            {% else %}
+              <span class="badge badge-danger">❌ Hidden</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="action-btns" style="justify-content:center;">
+              <a href="/admin/view-item/{{ product.product_id }}" class="btn btn-outline btn-sm">👁</a>
+              <a href="/admin/update-item/{{ product.product_id }}" class="btn btn-warning btn-sm">✏️</a>
+              <form action="/admin/toggle-status/{{ product.product_id }}" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-sm {{ 'btn-success' if not product.is_active else 'btn-secondary' }}"
+                        title="{{ 'Make Active' if not product.is_active else 'Hide Product' }}">
+                   {{ '👁 Show' if not product.is_active else '🙈 Hide' }}
+                </button>
+              </form>
+              <form action="/admin/delete-item/{{ product.product_id }}"method="POST"style="display:inline;"
+                    onsubmit="return confirm('Delete {{ product.name }} permanently?');">
+                  <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+               </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📦</div>
+    <div class="empty-title">No products found</div>
+    <div class="empty-text">Try adjusting your filters or add a new product.</div>
+    <a href="/admin/add-item" class="btn btn-primary btn-lg">Add First Product</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

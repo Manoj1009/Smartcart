@@ -1,0 +1,75 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Profile Settings</h1>
+</div>
+
+<div style="max-width:700px;">
+  <!-- Profile Header -->
+  <div style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:32px;display:flex;align-items:center;gap:24px;color:white;">
+    <div class="profile-avatar-wrapper">
+      {% if admin.profile_image %}
+        <img src="/static/uploads/admin_profiles/{{ admin.profile_image }}" class="profile-avatar" alt="Admin" id="avatarPreview">
+      {% else %}
+        <div class="profile-avatar-placeholder" id="avatarPlaceholder">{{ admin.name[0].upper() }}</div>
+        <img src="" class="profile-avatar" alt="Admin" id="avatarPreview" style="display:none;">
+      {% endif %}
+    </div>
+    <div>
+      <h2 style="font-size:22px;font-weight:700;">{{ admin.name }}</h2>
+      <p style="opacity:0.8;font-size:14px;">{{ admin.email }}</p>
+      <span style="background:rgba(255,255,255,0.2);padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600;">Administrator</span>
+    </div>
+  </div>
+
+  <div class="card" style="border-radius:0 0 var(--radius-lg) var(--radius-lg);border-top:none;">
+    <form method="POST" action="/admin/profile" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="form-label">Profile Picture</label>
+        <div class="file-upload-area" style="padding:20px;">
+          <input type="file" name="profile_image" accept="image/*" onchange="previewAvatar(this)">
+          <div class="file-upload-icon" style="font-size:28px;">📷</div>
+          <div class="file-upload-text"><span>Click to change</span> profile picture</div>
+          <div class="file-upload-text" style="font-size:11px;margin-top:4px;">PNG, JPG recommended</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="name" class="form-control" value="{{ admin.name }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="email" class="form-control" value="{{ admin.email }}" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">New Password <span class="text-muted">(leave blank to keep current)</span></label>
+        <input type="password" name="password" class="form-control" placeholder="Enter new password">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">💾 Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function previewAvatar(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('avatarPreview');
+      const placeholder = document.getElementById('avatarPlaceholder');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      if (placeholder) placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}
